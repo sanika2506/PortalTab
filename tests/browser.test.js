@@ -68,7 +68,10 @@ try {
   const popup = a.waitForEvent('popup');
   await a.click('#open-peer');
   const b = await popup;
+  console.log('Popup opened');
+  await b.waitForFunction(() => !!window.portalTab);
   await b.setViewportSize({width:800, height:600});
+  console.log('Peer ready', (await state(b)).bounds);
   await a.waitForFunction(() => portalTab.state.room.right?.top === 60);
   await b.waitForFunction(() => window.portalTab?.state.room.left?.bottom === 540);
   assert.equal((await state(b)).ball, null);

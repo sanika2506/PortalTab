@@ -73,10 +73,46 @@ Each window sends bounds and ownership every 250 ms and when its geometry change
 
 [See the surviving window after recovery](docs/restored.png)
 
-## Tests
+## Checkpoints and verification
+
+The [live browser run](https://github.com/sanika2506/PortalTab/actions/runs/50648923105) tested the Render URL. Each pair of windows used one browser profile. A Firefox window and a Safari window cannot share a BroadcastChannel.
+
+| Browser | What the test covered | Result |
+| --- | --- | --- |
+| Firefox 162.0.1 on Linux | Playwright with controlled desktop bounds, including a 60 px offset and a silent peer | Recovered in 1.491 s |
+| Firefox 162.0.1 on Windows | Playwright with controlled desktop bounds, including a third window and a silent peer | Recovered in 1.642 s |
+| Apple Safari 27.2 on macOS | SafariDriver with two positioned windows, different toolbar heights, a return shot, reset, window close and exit | Recovered in 0.123 s after a normal close |
+| WebKit 27.2 on Linux | Same Playwright suite as Firefox, including a silent peer | Recovered in 1.499 s |
+
+The Safari check uses the browser’s own geometry. The two viewport tops were 87 and 127 px. A crossing at desktop y ≈ 330.18 entered the second window at local y ≈ 203.18. The normal close and silent timeout measure different events.
+
+### Checkpoint 1 · Physics and discovery
+
+| User story | How to check |
+| --- | --- |
+| Discover a peer | Open the sandbox URL twice. Each HUD shows a distinct window ID and the connection state changes from Solo to Connected or Portal open. |
+| Smooth motion and solid walls | Follow a bounce. The unit tests compare equal elapsed time at 60 and 120 steps per second and check speed after collisions. |
+| Click and flick | Drag slowly, then quickly in a different direction. Expand the HUD to compare speeds. |
+| Desktop alignment | Lower the second window. The HUD reports the offset and the shared opening shrinks. |
+
+### Checkpoint 2 · Handoff and recovery
+
+| User story | How to check |
+| --- | --- |
+| Horizontal crossing | Send a diagonal shot both ways. The tests compare both velocity components and reject a replay of the same transfer. |
+| Active edge | Aim above the orange opening to bounce, then through it to cross. Separate the windows to remove the glow. |
+| Heartbeat and respawn | Close the owner. The remaining window should have one ball and a solid wall within two seconds. The Playwright suite also suppresses messages without closing the peer. |
+| Reset or spawn | Press **Reset ball** or **R** in the empty window. The old owner should release its ball. |
+| Optional three-window relay | Open the direct sandbox link in a third window in the same profile. Place all three in a row and send the ball through the middle window. The [relay test](tests/browser.test.js) checks that only the last window owns it. Vertical handoff is outside this horizontal design. |
+| Cleanup and console | Return home and relaunch. The Playwright suite checks channel shutdown, session restoration, page exceptions and console errors. |
+| Demo and deployment | The screenshots above show both sides of a crossing. Render runs the unit tests and publishes only `public/` from `main`. |
+
+## Repeat the tests
 
 - `npm test` runs [the physics, geometry and ownership checks](tests/core.test.js) with Node alone.
 - For [browser checks](tests/browser.test.js), install the optional test driver with `npm install --no-save --package-lock=false playwright-core@1.66.1`, then run `npm run test:browser`. The default browser is Microsoft Edge. Set `BROWSER=chrome` to use installed Chrome.
+- For Firefox or WebKit, run `node node_modules/playwright-core/cli.js install firefox webkit`. Select the browser with the `BROWSER` environment variable and set `SITE` to the live URL, including the trailing slash. Leave `SITE` unset for localhost.
+- To run [SafariDriver](tests/safari.js) on macOS, enable Safari remote automation, start `safaridriver -p 4444` and run `node tests/safari.js` in another terminal. The [browser workflow](.github/workflows/safari.yml) also supports manual runs on GitHub Actions.
 - The browser suite uses real popup windows and BroadcastChannel messages with controlled desktop bounds for repeatable offsets. It checks flicks, replay rejection, returns, resets, timeouts, teardown and simultaneous startup. Set `CAPTURE=1` to refresh the screenshots.
 
 For a manual check, slide one window down until the top of the other window’s facing edge stops glowing. Aim at that solid section, then aim at the orange section. Close the window holding the ball and check that the remaining visible window recovers within two seconds.

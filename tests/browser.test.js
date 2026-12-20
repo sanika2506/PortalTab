@@ -70,7 +70,6 @@ try {
   const b = await popup;
   console.log('Popup opened');
   await b.waitForFunction(() => !!window.portalTab);
-  await b.setViewportSize({width:800, height:600});
   console.log('Peer ready', (await state(b)).bounds);
   await a.waitForFunction(() => portalTab.state.room.right?.top === 60);
   await b.waitForFunction(() => window.portalTab?.state.room.left?.bottom === 540);
@@ -117,13 +116,15 @@ try {
   await b.evaluate(() => pos.x += 150);
   await a.waitForFunction(() => !portalTab.state.room.right && document.querySelector('#status').dataset.state === 'connected');
   await b.evaluate(() => pos.x -= 150);
-  await b.setViewportSize({width:800,height:400});
+  await a.setViewportSize({width:800,height:460});
   await a.waitForFunction(() => portalTab.state.room.right?.bottom === 460);
+  await b.waitForFunction(() => portalTab.state.room.left?.bottom === 400);
+  await a.setViewportSize({width:800,height:600});
   await b.click('#reset');
   await a.waitForFunction(() => !portalTab.state.ball);
   await b.keyboard.press('r');
   await a.waitForFunction(() => portalTab.state.version === 3);
-  await set(b,400,200,0,0);
+  await set(b,200,200,0,0);
   await b.evaluate(() => window.silent = true);
   const started = Date.now();
   await a.waitForFunction(() => !portalTab.state.room.right && portalTab.state.ball);
@@ -186,6 +187,20 @@ try {
   const pair = await Promise.all([state(d),state(e)]);
   assert.equal(pair.filter(s => s.ball).length,1);
   assert.equal(pair[0].ownerId,pair[1].ownerId);
+  // Put two independently opened pages next to a third, with no opener link.
+  await d.evaluate(() => { portalTab.resetBall(); Object.assign(portalTab.state.ball,{vx:0,vy:0}); });
+  await e.evaluate(() => pos.x = 800);
+  const f = await context.newPage();
+  await f.goto(url+'#play');
+  await f.evaluate(() => pos.x = 1600);
+  await e.waitForFunction(() => portalTab.state.room.left && portalTab.state.room.right);
+  await f.waitForFunction(() => portalTab.state.room.left && !portalTab.state.ball);
+  await set(d,700,300,600,0);
+  await f.waitForFunction(() => portalTab.state.handoffsAccepted === 1);
+  assert.equal((await state(f)).ball.vx,600);
+  assert.equal((await state(d)).ball,null);
+  assert.equal((await state(e)).ball,null);
+  console.log('Three-window relay OK');
   assert.deepEqual(errors,[]);
   console.log('Owner close, home, history, teardown, simultaneous startup OK. No console errors.');
 } finally {

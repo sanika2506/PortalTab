@@ -1,0 +1,23 @@
+name: Live Safari check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - tests/safari.js
+      - .github/workflows/safari.yml
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test the Render site in Safari
+        run: |
+          sudo safaridriver --enable
+          safaridriver -p 4444 &
+          sleep 3
+          node tests/safari.js

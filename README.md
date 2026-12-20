@@ -1,5 +1,7 @@
 # PortalTab
 
+[Play on the live site](https://portaltab-9p07.onrender.com/) · [Open the sandbox directly](https://portaltab-9p07.onrender.com/#play)
+
 Flick one ball between two browser windows. Bring their edges together to open a portal. Pull them apart and the ball bounces off the wall again.
 
 ![PortalTab landing page with an illustration of the crossing](docs/landing.png)
@@ -30,9 +32,9 @@ Here is a message captured from `sendHandoff()` in [portal_tab.js](public/portal
 ```json
 {
   "type": "handoff",
-  "id": "2b9fc85f-6ea0-4915-95ee-0f29f5b7a4ff",
-  "from": "2b9fc85f-6ea0-4915-95ee-0f29f5b7a4ff",
-  "to": "041c8698-23a3-46ef-855c-66739e76b816",
+  "id": "e55241ff-2990-467d-8f3c-0badcb7166e3",
+  "from": "e55241ff-2990-467d-8f3c-0badcb7166e3",
+  "to": "8b8225d8-6c41-4661-85c1-955bdf1edf2c",
   "version": 1,
   "seq": 1,
   "exitSide": "right",
@@ -40,12 +42,12 @@ Here is a message captured from `sendHandoff()` in [portal_tab.js](public/portal
   "vx": 600,
   "vy": 0,
   "radius": 22,
-  "remaining": 0.01659999999999934,
-  "sentAt": 1797782765553
+  "remaining": 3.8163916471489756e-17,
+  "sentAt": 1797782874877
 }
 ```
 
-`id` and `from` identify the sender. `to` selects the receiver. Positions and radius use CSS pixels, velocity uses CSS pixels per second, `remaining` is unused frame time in seconds, and `sentAt` is a timestamp in milliseconds.
+`id` and `from` identify the sender. `to` selects the receiver. Positions and radius use CSS pixels, velocity uses CSS pixels per second, and `sentAt` is a timestamp in milliseconds. The unused frame time in `remaining` is in seconds. In this capture the crossing happened at the end of the frame, leaving effectively zero time.
 
 In [geometry.js](public/geometry.js), `getWindowBounds()` estimates the viewport top as `screenY + Math.max(0, outerHeight - innerHeight)`. This assumes the browser chrome sits above the content. Borders, zoom and mixed monitor scaling can affect the estimate. Use the same zoom in both windows.
 

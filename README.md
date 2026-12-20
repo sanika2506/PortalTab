@@ -4,7 +4,11 @@
 
 Flick one ball between two browser windows. Bring their edges together to open a portal. Pull them apart and the ball bounces off the wall again.
 
-![PortalTab landing page with an illustration of the crossing](docs/landing.png)
+![The ball crosses between two Edge windows three times, then respawns in the left window when the right one closes.](docs/portaltab.gif)
+
+[Watch the 10-second recording (MP4)](docs/portaltab.mp4) · [View the landing page](docs/landing.png)
+
+Recorded on the live site in two side-by-side Edge windows. At 0:07 the right window closes while it holds the ball. The left window switches to **Solo**, restores its wall and spawns a new ball automatically.
 
 ## Play
 
